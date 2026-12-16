@@ -10,6 +10,7 @@ from content import CITIES, SERVICES
 ROOT = Path(__file__).parent
 TODAY = datetime.date.today().isoformat()
 YEAR = datetime.date.today().year
+LEGAL_NAME = "Junk Junkies Texas Hauling LLC"
 SITES = {p.stem: json.loads(p.read_text()) for p in sorted((ROOT / "sites").glob("*.json"))}
 ROUTES = json.loads((ROOT / "shared" / "routes.json").read_text())
 HOME_SERVICES = [s["name"] for s in SERVICES]
@@ -116,7 +117,7 @@ def footer(S):
 <div><div class="font-semibold mb-3">Services</div>{svcs}</div><div><div class="font-semibold mb-3">Service Areas</div>{cities}</div>
 <div><div class="font-semibold mb-3">Contact</div><a href="tel:{c['phone_tel']}" class="block text-bone/60 hover:text-ember">{c['phone_display']}</a><a href="sms:{c['phone_tel']}" class="block text-bone/60 hover:text-ember">Text us photos</a><a href="mailto:{c['email']}" class="block text-bone/60 hover:text-ember">{c['email']}</a>{addr}
 {('<div class="mt-6 font-semibold mb-3">Our other locations</div>'+sis) if sis else ''}</div></div>
-<div class="max-w-7xl mx-auto px-5 mt-12 text-xs text-bone/40">© {YEAR} {c['name']}. All rights reserved.</div></footer>
+<div class="max-w-7xl mx-auto px-5 mt-12 text-xs text-bone/40">© {YEAR} {c['name']}, operated by {LEGAL_NAME}. All rights reserved. · <a href="/privacy-policy/" class="underline hover:text-ember">Privacy Policy</a> · <a href="/terms/" class="underline hover:text-ember">Terms &amp; Text Messaging</a></div></footer>
 <div class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-ink/95 backdrop-blur border-t border-line grid grid-cols-3 text-center text-sm font-bold"><a href="tel:{c['phone_tel']}" class="py-4 border-r border-line">Call</a><a href="sms:{c['phone_tel']}?body=Hi%2C%20I%20need%20a%20junk%20removal%20quote" class="py-4 border-r border-line">Text</a><a href="#quote" class="py-4 bg-ember text-ink">Quote</a></div>
 <script src="/assets/form.js" defer></script><script src="/assets/app.js" defer></script></body></html>'''
 
@@ -135,7 +136,7 @@ def quote_form(S, place, anchor="quote-more"):
 <input required name="address" aria-label="Address" placeholder="Address" class="{inp} sm:col-span-2"><input required name="city" aria-label="City" placeholder="City" class="{inp}"><input required name="zip" aria-label="Zip" placeholder="Zip code" class="{inp}">
 <label class="block text-sm text-bone/70 sm:col-span-2">📷 Add photos for the fastest firm price <span class="text-bone/40">(optional)</span><input type="file" name="photos" accept="image/*" multiple class="mt-1 block w-full text-sm"></label>
 <textarea name="message" rows="3" aria-label="Message" placeholder="Message (optional)" class="{inp} sm:col-span-2"></textarea>
-<button type="submit" data-btn class="sm:col-span-2 rounded-full bg-ember hover:bg-emberDark text-ink font-bold px-8 py-4 transition">Get My Fast Quote</button><p data-msg class="sm:col-span-2 text-sm text-center text-bone/60" role="status"></p></form></div></section>'''
+<button type="submit" data-btn class="sm:col-span-2 rounded-full bg-ember hover:bg-emberDark text-ink font-bold px-8 py-4 transition">Get My Fast Quote</button><p class="sm:col-span-2 text-[11px] text-center text-bone/45">By sending this you agree we may call or text you about your request. Msg &amp; data rates may apply. Reply STOP to opt out. <a href="/privacy-policy/" class="underline">Privacy</a> · <a href="/terms/" class="underline">Terms</a></p><p data-msg class="sm:col-span-2 text-sm text-center text-bone/60" role="status"></p></form></div></section>'''
 
 def top_form(S, place, anchor=True):
     c = S.c; inp = 'bg-ink border border-line rounded-xl px-4 py-2 sm:py-3 w-full text-base focus:outline-none focus:border-ember'
@@ -151,7 +152,7 @@ def top_form(S, place, anchor=True):
 <div class="grid grid-cols-5 gap-3"><input required name="zip" inputmode="numeric" autocomplete="postal-code" aria-label="Zip code" placeholder="Zip" class="{inp} col-span-2"><select name="service" aria-label="What do you need" class="{inp} col-span-3"><option value="">Service needed</option>{opts}</select></div>
 <label class="block text-sm text-bone/70">📷 Add photos for the fastest firm price <span class="text-bone/40">(optional)</span><input type="file" name="photos" accept="image/*" multiple class="mt-1 block w-full text-sm"></label>
 <textarea name="message" rows="1" maxlength="600" aria-label="Notes" placeholder="Notes (optional)" class="{inp} resize-none"></textarea>
-<button type="submit" data-btn class="rounded-full bg-ember hover:bg-emberDark text-ink font-bold px-8 py-3 sm:py-4 text-base transition glow">Get My Free Quote</button>
+<button type="submit" data-btn class="rounded-full bg-ember hover:bg-emberDark text-ink font-bold px-8 py-3 sm:py-4 text-base transition glow">Get My Free Quote</button><p class="text-[11px] text-center text-bone/45 mt-2">By sending this you agree we may call or text you about your request. Msg &amp; data rates may apply. Reply STOP to opt out. <a href="/privacy-policy/" class="underline">Privacy</a> · <a href="/terms/" class="underline">Terms</a></p>
 <p data-msg class="text-sm text-center text-bone/60" role="status"></p></form>
 <div class="text-center text-sm text-bone/60">or call / text <a class="text-ember font-semibold" href="tel:{c['phone_tel']}">{c['phone_display']}</a> with photos</div></div>"""
 
@@ -535,6 +536,30 @@ def hub_page(S, path, title, desc, h1, sub, cards, crumb, extra_body="", extra_h
     body = f'<main>{hero_small(S, h1, sub, crumb_html([("Home","/"),(crumb,path)]))}<section class="py-16"><div class="max-w-6xl mx-auto px-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">{cards}</div></section>{extra_body}{quote_form(S, S.hub["name"] + ", TX")}</main>'
     S.write(path, head(S, title, desc, path, schema, extra_head) + header(S) + body + footer(S))
 
+LEGAL_CSS = "<style>.legal{max-width:46rem;margin:0 auto;padding:7rem 1.25rem 4rem;color:rgba(244,241,234,.82);line-height:1.7;font-size:16px}.legal h1{font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:2rem;line-height:1.15;margin:0 0 .4rem;color:#fff}.legal h2{font-family:Sora,system-ui,sans-serif;font-weight:700;font-size:1.15rem;margin:2rem 0 .5rem;color:#fff}.legal p,.legal ul{margin:.6rem 0}.legal ul{padding-left:1.2rem;list-style:disc}.legal a{color:#14F500;text-decoration:underline}.legal .meta{color:rgba(244,241,234,.5);font-size:.9rem}</style>"
+
+def legal_pages(S):
+    c = S.c; phone = c["phone_display"]; mail = c["email"]; site = S.base
+    contact = f'<p>Call or text <a href="tel:{c["phone_tel"]}">{phone}</a> or email <a href="mailto:{mail}">{mail}</a>.</p>'
+    who = f'{c["name"]} is operated by {LEGAL_NAME} ("we", "us"). Our website is <a href="{site}/">{site.replace("https://", "")}</a>.'
+    privacy = f"""<main><div class="legal"><h1>Privacy Policy</h1><p class="meta">Last updated {TODAY}</p>
+<p>{who} This policy explains what information we collect when you use our website or contact us, and how we use it.</p>
+<h2>What we collect</h2><ul><li>What you give us in a quote or contact form or by text or call: your name, phone number, email address, ZIP code or city, the service you need, your message, and any photos you send.</li><li>Basic technical information from your visit, such as your device, browser and the pages you view.</li></ul>
+<h2>How we use it</h2><ul><li>To reply to you, give you a quote, schedule and complete your job, and follow up about it.</li><li>To keep our records and improve our website and services.</li></ul>
+<h2>Text messages</h2><p>If you give us your mobile number or text us, we may text you about your request, such as quotes, scheduling and arrival updates. We do not sell your mobile number. <strong>We do not share mobile phone numbers or text-message opt-in information with third parties or affiliates for their own marketing or promotional purposes.</strong> See our <a href="/terms/">Terms &amp; Text Messaging</a> for how to opt out.</p>
+<h2>Who we share information with</h2><p>We use service providers that help us run our business, such as website hosting, email and text-message delivery and customer record keeping. They may only use your information to provide those services to us. We may also share information if the law requires it. We do not sell your personal information.</p>
+<h2>How long we keep it</h2><p>We keep job and contact records for as long as we need them to serve you and meet our legal and tax duties.</p>
+<h2>Your choices</h2><p>You can ask us to see, correct or delete the information we hold about you, or stop contacting you, at any time. Reply STOP to any text to stop texts.</p>
+<h2>Contact us</h2>{contact}</div></main>"""
+    terms = f"""<main><div class="legal"><h1>Terms &amp; Text Messaging</h1><p class="meta">Last updated {TODAY}</p>
+<p>{who} By using our website or asking us for a quote, you agree to these terms.</p>
+<h2>Our services and pricing</h2><p>Quotes are estimates based on what you tell us and show us. The final price is confirmed on site before we start work. Junk removal is priced by how much space your items take up in our trailers. Moving services are priced by the hour.</p>
+<h2>Text message program</h2><ul><li><strong>Program:</strong> text messages from {c["name"]} about your request, such as quotes, scheduling and arrival updates.</li><li><strong>How you opt in:</strong> by submitting a quote or contact form with your mobile number, or by texting us first. Agreeing to receive texts is not a condition of any purchase.</li><li><strong>Message frequency:</strong> varies with your request.</li><li><strong>Cost:</strong> message and data rates may apply.</li><li><strong>Opt out:</strong> reply <strong>STOP</strong> to any message at any time. You will get one confirmation and no further texts.</li><li><strong>Help:</strong> reply <strong>HELP</strong>, or call or email us using the details below.</li><li>Carriers are not liable for delayed or undelivered messages.</li><li>We do not share mobile numbers or opt-in information with third parties for their marketing. See our <a href="/privacy-policy/">Privacy Policy</a>.</li></ul>
+<h2>Limits</h2><p>To the extent the law allows, we are not responsible for indirect or consequential losses. Nothing here limits your rights under Texas law.</p>
+<h2>Contact us</h2>{contact}</div></main>"""
+    for path, title, body in [("/privacy-policy/", f"Privacy Policy | {c['name']}", privacy), ("/terms/", f"Terms & Text Messaging | {c['name']}", terms)]:
+        S.write(path, head(S, title, f"{title.split(' | ')[0]} for {c['name']}, operated by {LEGAL_NAME}.", path, "", LEGAL_CSS) + header(S) + body + footer(S))
+
 def build_site(S):
     c = S.c; hub = S.hub["name"]
     if S.out.exists(): shutil.rmtree(S.out)
@@ -576,9 +601,9 @@ def build_site(S):
     hub_page(S, "/areas/", f"Junk Removal Service Areas | {hub} & Nearby, TX | {c['name']}", f"We serve {', '.join(x['name'] for x in S.cities)}, Texas. Call {c['phone_display']}.", "Junk Removal Service Areas", f"Serving {', '.join(x['name'] for x in S.cities)}, Texas.", cc, "Service Areas", map_section(S), MAP_CSS)
     sc = "".join(svc_card(S, s, "h2") for s in SERVICES) + moving_block(S, "h2")
     hub_page(S, "/services/", f"Junk Removal Services {hub}, TX | {c['name']}", f"Junk removal, debris removal, cleanouts, appliance removal and more in {hub}, TX. Call {c['phone_display']}.", "Our Services", "From a single couch to a whole-property cleanout.", sc, "Services")
-    work_page(S); crew_page(S); admin_page(S); crm_page(S); portal_page(S)
+    work_page(S); crew_page(S); admin_page(S); crm_page(S); portal_page(S); legal_pages(S)
     # site files
-    urls = [("/", "1.0"), ("/areas/", "0.8"), ("/services/", "0.8"), ("/our-work/", "0.6")] + ([(MOVING_PATH, "0.9")] if S.is_hq else []) + [(S.svc_path(s), "0.8") for s in SERVICES] + [(S.city_path(x), "0.9" if x is S.hub else "0.7") for x in S.cities]
+    urls = [("/", "1.0"), ("/areas/", "0.8"), ("/services/", "0.8"), ("/our-work/", "0.6"), ("/privacy-policy/", "0.3"), ("/terms/", "0.3")] + ([(MOVING_PATH, "0.9")] if S.is_hq else []) + [(S.svc_path(s), "0.8") for s in SERVICES] + [(S.city_path(x), "0.9" if x is S.hub else "0.7") for x in S.cities]
     (S.out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{S.base}{u}</loc><lastmod>{TODAY}</lastmod><changefreq>weekly</changefreq><priority>{p}</priority></url>\n" for u, p in urls) + "</urlset>\n")
     (S.out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /crew/\nDisallow: /api/\nDisallow: /admin/\n\nSitemap: {S.base}/sitemap.xml\n")
     (S.out / "site.webmanifest").write_text(json.dumps({"name": c["name"], "short_name": "Junk Junkies", "start_url": "/", "display": "standalone", "background_color": "#0B0D10", "theme_color": "#14F500", "icons": [{"src": "/assets/logo-icon.png?v=2", "sizes": "256x256", "type": "image/png"}]}))
