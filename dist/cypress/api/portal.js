@@ -32,7 +32,7 @@ export default async function handler(req, res) {
         await sql`UPDATE quotes SET status = 'approved', decided_at = now(), signed_name = ${name}, client_note = ${clean(b.note, 600)} WHERE id = ${doc.id}`;
         await sql`UPDATE leads SET status = CASE WHEN status = 'done' THEN status ELSE 'booked' END, quote_amount = ${tt.total}::numeric, job_amount = COALESCE(job_amount, ${tt.total}::numeric), contacted_at = COALESCE(contacted_at, now()) WHERE id = ${lead.id}`;
         await log('quote_approved', num + '|' + name);
-        await notifySms(`Quote ${num} APPROVED by ${name} (${money(tt.total)}) - ${lead.site}. Schedule it in the CRM.`);
+        await notifySms(`Quote ${num} APPROVED by ${name} (${money(tt.total)}) - ${lead.site}. Schedule it in the CRM at junkjunkiestexas.com/crm.`);
         return res.status(200).json({ ok: true, status: 'approved' });
       }
       if (b.action === 'changes' || b.action === 'decline') {

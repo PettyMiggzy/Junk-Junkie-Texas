@@ -16,7 +16,7 @@ export async function notifySms(text) {
   await Promise.all(to.split(',').map(n => n.trim()).filter(Boolean).map(n =>
     fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, { method: 'POST',
       headers: { Authorization: 'Basic ' + Buffer.from(sid + ':' + tok).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ From: from, To: n, Body: text.slice(0, 600) }) }).catch(() => {})));
+      body: new URLSearchParams({ From: from, To: n, Body: 'Junk Junkies Texas: ' + text.slice(0, 520) + ' Reply STOP to opt out.' }) }).catch(() => {})));
 }
 
 export default async function handler(req, res) {
@@ -34,7 +34,7 @@ export default async function handler(req, res) {
       try { photoUrls.push((await put(`quotes/${site}/${Date.now()}-${i}.jpg`, photoBufs[i], { access: 'public', contentType: 'image/jpeg', addRandomSuffix: true })).url); }
       catch (e) { console.error(e); }
     }
-    await notifySms(`New quote (${site}): ${name} ${phone}${b.service ? ' | ' + clean(b.service, 80) : ''}${b.zip || b.city ? ' | ' + clean(b.zip || b.city, 40) : ''}${b.message || b.details ? ' | ' + clean(b.message || b.details, 300) : ''}${photoUrls.length ? ' | ' + photoUrls.length + ' photo(s): ' + photoUrls[0] : ''}`);
+    await notifySms(`New quote request (${site}) from ${name}, ${phone}${b.service ? ' | ' + clean(b.service, 80) : ''}${b.zip || b.city ? ' | ' + clean(b.zip || b.city, 40) : ''}${b.message || b.details ? ' | ' + clean(b.message || b.details, 300) : ''}${photoUrls.length ? ' | ' + photoUrls.length + ' photo(s): ' + photoUrls[0] : ''}`);
     if (!sql) return res.status(200).json({ ok: false, photos: photoUrls });
     await ensureTable(sql);
     await sql`INSERT INTO leads (site, name, phone, email, service, city, zip, address, message, page, photos, source)
