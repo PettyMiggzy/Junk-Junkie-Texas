@@ -86,7 +86,9 @@ def head(S, title, desc, path, schema="", extra=""):
     u = S.base + path
     gid = S.c.get("gtag_id", "")
     gtag = (f'<!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id={gid}"></script><script>window.dataLayer = window.dataLayer || [];function gtag(){{dataLayer.push(arguments);}}gtag(\'js\', new Date());gtag(\'config\', \'{gid}\');</script>') if gid and "noindex" not in extra else ""
-    return f'''<!DOCTYPE html><html lang="en-US"><head>{gtag}<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    oid = S.c.get("oai_pixel_id", "")
+    oai = ('<!-- OpenAI ads measurement pixel --><script>!function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f);}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");oaiq("init",{pixelId:"' + oid + '",debug:true});</script>') if oid and "noindex" not in extra else ""
+    return f'''<!DOCTYPE html><html lang="en-US"><head>{gtag}{oai}<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{u}">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1"><meta name="theme-color" content="#0B0D10"><meta name="geo.region" content="US-TX"><meta name="geo.placename" content="{S.hub['name']}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{S.c['name']}"><meta property="og:locale" content="en_US"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{u}">
@@ -541,13 +543,14 @@ LEGAL_CSS = "<style>.legal{max-width:46rem;margin:0 auto;padding:7rem 1.25rem 4r
 
 def legal_pages(S):
     c = S.c; phone = c["phone_display"]; mail = c["email"]; site = S.base
+    oai_note = ("<h2>Advertising measurement</h2><p>This site uses an advertising measurement pixel from OpenAI to measure how well our ads on ChatGPT perform, such as whether a visit leads to a call or a quote request. It may use cookies or similar technologies and receives information about your visit, such as pages viewed and device details. We do not use it to collect your name, phone number or message text.</p>") if c.get("oai_pixel_id") else ""
     contact = f'<p>Call or text <a href="tel:{c["phone_tel"]}">{phone}</a> or email <a href="mailto:{mail}">{mail}</a>.</p>'
     who = f'Junk Junkies Texas ({c["name"]}) is operated by {LEGAL_NAME} ("we", "us"). Our website is <a href="{site}/">{site.replace("https://", "")}</a>.'
     privacy = f"""<main><div class="legal"><h1>Privacy Policy</h1><p class="meta">Last updated {TODAY}</p>
 <p>{who} This policy explains what information we collect when you use our website or contact us, and how we use it.</p>
 <h2>What we collect</h2><ul><li>What you give us in a quote or contact form or by text or call: your name, phone number, email address, ZIP code or city, the service you need, your message, and any photos you send.</li><li>Basic technical information from your visit, such as your device, browser and the pages you view.</li></ul>
 <h2>How we use it</h2><ul><li>To reply to you, give you a quote, schedule and complete your job, and follow up about it.</li><li>To keep our records and improve our website and services.</li></ul>
-<h2>Text messages</h2><p>If you give us your mobile number or text us, we may text you about your request, such as quotes, scheduling and arrival updates. We do not sell your mobile number. <strong>We do not sell or share your SMS opt-in data or personal information with third parties for marketing purposes.</strong> We do not share mobile phone numbers or text-message opt-in information with third parties or affiliates for their own marketing or promotional purposes. See our <a href="/terms/">Terms &amp; Text Messaging</a> for how to opt out.</p>
+<h2>Advertising measurement</h2>{oai_note}<h2>Text messages</h2><p>If you give us your mobile number or text us, we may text you about your request, such as quotes, scheduling and arrival updates. We do not sell your mobile number. <strong>We do not sell or share your SMS opt-in data or personal information with third parties for marketing purposes.</strong> We do not share mobile phone numbers or text-message opt-in information with third parties or affiliates for their own marketing or promotional purposes. See our <a href="/terms/">Terms &amp; Text Messaging</a> for how to opt out.</p>
 <h2>Who we share information with</h2><p>We use service providers that help us run our business, such as website hosting, email and text-message delivery and customer record keeping. They may only use your information to provide those services to us. We may also share information if the law requires it. We do not sell your personal information.</p>
 <h2>How long we keep it</h2><p>We keep job and contact records for as long as we need them to serve you and meet our legal and tax duties.</p>
 <h2>Your choices</h2><p>You can ask us to see, correct or delete the information we hold about you, or stop contacting you, at any time. Reply STOP to any text to stop texts.</p>
