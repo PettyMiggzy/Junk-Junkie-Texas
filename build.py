@@ -481,6 +481,7 @@ def home(S):
 <div class="hidden sm:block mb-5"><div class="logo-shine"><img src="/assets/logo.png" width="120" height="120" alt="{c['name']} logo" class="w-28 h-28"></div></div>
 <h1 class="display text-[34px] sm:text-6xl lg:text-7xl font-extrabold leading-[0.98] mb-3 sm:mb-5">{"Junk Removal &amp; Moving" if S.is_hq else "Junk Removal in"} <span class="text-ember">{hub}, TX</span></h1>
 {hero_media}
+<a href="tel:{c['phone_tel']}" class="callNow" onclick="window.gtag&&gtag('event','call_now_click')">&#128222; CALL NOW &middot; {c['phone_display']}</a><style>.callNow{{display:flex;align-items:center;justify-content:center;gap:.5rem;max-width:36rem;margin:0 0 1.1rem;padding:1.05rem 1.25rem;border-radius:999px;background:#16a34a;color:#fff;font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:1.25rem;letter-spacing:.02em;text-decoration:none;box-shadow:0 8px 24px rgba(22,163,74,.4);transition:transform .15s,background .15s}}.callNow:hover{{background:#15803d;transform:translateY(-1px)}}@media(max-width:640px){{.callNow{{font-size:1.15rem;max-width:none}}}}</style>
 {hero_text}
 <div class="hidden sm:flex gap-3"><a href="tel:{c['phone_tel']}" class="inline-flex justify-center rounded-full border border-bone/25 hover:border-bone/60 font-semibold px-8 py-4 transition">Call {c['phone_display']}</a></div></div>
 <div class="lg:col-span-5">{top_form(S, hub + ", TX")}</div></section>
