@@ -121,7 +121,7 @@
     if (d.rating && d.count) {
       var ban = document.createElement('div'); ban.className = 'revBanner';
       ban.innerHTML = '<div class="cfHost" aria-hidden="true"></div>' +
-        '<p class="revKicker">Our customers said it best</p>' +
+        '<p class="revKicker">Junk Junkies Texas customers said it best</p>' +
         '<div class="revStats"><div><div class="revNum"><span data-n="rating">0.0</span><small>/5</small></div><div class="revStars" aria-hidden="true">★★★★★</div><div class="revLbl">Google rating</div></div>' +
         '<div class="revDiv"></div><div><div class="revNum"><span data-n="count">0</span><small>+</small></div><div class="revStars" aria-hidden="true">★★★★★</div><div class="revLbl">Google reviews</div></div></div>' +
         '<p class="revThanks">Thank you for trusting us with your home, your garage and your move. We do not take it for granted.</p>';
