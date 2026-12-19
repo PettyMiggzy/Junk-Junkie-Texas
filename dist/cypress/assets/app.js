@@ -96,11 +96,49 @@
     grid.addEventListener('touchend', function (e) { if (startX != null) { var dx = e.changedTouches[0].clientX - startX; if (dx < -40) next(); else if (dx > 40) prev(); startX = null; } play(); });
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (perView() !== per) build(); }, 200); });
   }
+  function countUp(el, to, dec) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = to.toFixed(dec); return; }
+    var t0 = null, dur = 1600;
+    function f(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = (to * e).toFixed(dec); if (k < 1) requestAnimationFrame(f); }
+    requestAnimationFrame(f);
+  }
+  function confetti(host) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var cols = ['#14F500', '#F4F1EA', '#FFD54A', '#14F500', '#7CFF6B'];
+    for (var i = 0; i < 46; i++) {
+      var c = document.createElement('i'); c.className = 'cf';
+      c.style.cssText = 'left:' + (Math.random() * 100) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + (Math.random() * .6) + 's;animation-duration:' + (2.2 + Math.random() * 1.6) + 's;transform:rotate(' + (Math.random() * 360) + 'deg);width:' + (6 + Math.random() * 6) + 'px;height:' + (10 + Math.random() * 8) + 'px';
+      host.appendChild(c);
+    }
+    setTimeout(function () { Array.prototype.forEach.call(host.querySelectorAll('.cf'), function (n) { n.remove(); }); }, 5200);
+  }
   function renderReviews(d) {
     var box = $('#reviewsLive'); if (!box || !d || !d.reviews || !d.reviews.length) return;
     var stars = function (n) { return '★★★★★'.slice(0, Math.round(n)); };
-    box.querySelector('[data-head]').innerHTML = d.rating ? '<span class="text-ember">' + stars(d.rating) + '</span> ' + esc(d.rating.toFixed(1)) + ' on Google' + (d.count ? ' · ' + esc(d.count) + ' reviews' : '') : 'Reviews from Google';
-    reviewReel(box.querySelector('[data-grid]'), d.reviews.slice(0, 10).map(function (r) { return '<blockquote class="rounded-3xl bg-ink border border-line p-6"><div class="text-ember mb-2">' + stars(r.rating) + '</div><p class="text-bone/80 mb-4">' + esc(r.text) + '</p><footer class="text-sm text-bone/50">— ' + esc(r.author) + (r.when ? ', ' + esc(r.when) : '') + '</footer></blockquote>'; }));
+    var cut = function (t) { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > 230 ? t.slice(0, 227).replace(/\s+\S*$/, '') + '…' : t; };
+    var head = box.querySelector('[data-head]');
+    head.textContent = '';
+    if (d.rating && d.count) {
+      var ban = document.createElement('div'); ban.className = 'revBanner';
+      ban.innerHTML = '<div class="cfHost" aria-hidden="true"></div>' +
+        '<p class="revKicker">Our customers said it best</p>' +
+        '<div class="revStats"><div><div class="revNum"><span data-n="rating">0.0</span><small>/5</small></div><div class="revStars" aria-hidden="true">★★★★★</div><div class="revLbl">Google rating</div></div>' +
+        '<div class="revDiv"></div><div><div class="revNum"><span data-n="count">0</span><small>+</small></div><div class="revStars" aria-hidden="true">★★★★★</div><div class="revLbl">Google reviews</div></div></div>' +
+        '<p class="revThanks">Thank you for trusting us with your home, your garage and your move. We do not take it for granted.</p>';
+      box.querySelector('.max-w-6xl').insertBefore(ban, box.querySelector('[data-grid]'));
+      var fired = false;
+      var go = function () {
+        if (fired) return; fired = true;
+        countUp(ban.querySelector('[data-n="rating"]'), d.rating, 1);
+        countUp(ban.querySelector('[data-n="count"]'), d.count, 0);
+        ban.classList.add('on'); confetti(ban.querySelector('.cfHost'));
+      };
+      if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); go(); } }, { threshold: .35 }); io.observe(ban); } else go();
+    }
+    reviewReel(box.querySelector('[data-grid]'), d.reviews.slice(0, 10).map(function (r) {
+      var av = r.photo ? '<img src="' + esc(r.photo) + '" alt="" width="44" height="44" referrerpolicy="no-referrer" loading="lazy" style="width:44px;height:44px;border-radius:9999px;object-fit:cover">' : '<span style="width:44px;height:44px;border-radius:9999px;background:#14F500;color:#0B0D10;display:inline-flex;align-items:center;justify-content:center;font-weight:800">' + esc((r.author || '?').charAt(0)) + '</span>';
+      return '<blockquote class="rounded-3xl bg-ink border border-line p-6 revCard"><div class="flex items-center gap-3 mb-3">' + av + '<div><div class="font-semibold text-sm">' + esc(r.author) + '</div><div class="text-xs text-bone/50">' + (r.when ? esc(r.when) + ' · ' : '') + 'Google review</div></div></div><div class="text-ember mb-2 tracking-widest">' + stars(r.rating) + '</div><p class="text-bone/80">' + esc(cut(r.text)) + '</p></blockquote>';
+    }));
     if (d.url) box.querySelector('[data-link]').href = d.url; else box.querySelector('[data-link]').remove();
     box.classList.remove('hidden');
     var st = $('#staticReviews'); if (st) st.remove();
